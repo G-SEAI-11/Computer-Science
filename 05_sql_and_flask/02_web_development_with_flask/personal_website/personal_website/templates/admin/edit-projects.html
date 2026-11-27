@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div id="flash-messages" class="absolute container z-50 top-0">
+      {% for message in messages %}
+        <div role="alert" class="alert alert-error relative mb-2">
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold text-primary">Manage Projects</h1>
+    <div class="flex flex-wrap gap-2">
+      <a href="{{ url_for('admin.add_project') }}" class="btn btn-primary">Create New Project</a>
+      <a href="{{ url_for('admin.admin') }}" class="btn btn-ghost">Back to Admin</a>
+    </div>
+  </div>
+
+  {% if projects %}
+    <div class="grid gap-6 md:grid-cols-2">
+      {% for project in projects %}
+        <article class="card bg-base-100 shadow-md">
+          {% if project['image'] %}
+            <figure>
+              <img src="{{ project['image'] }}" alt="{{ project['name'] }}" class="w-full h-48 object-cover" />
+            </figure>
+          {% endif %}
+          <div class="card-body">
+            <h2 class="card-title">{{ project['name'] }}</h2>
+            <p>{{ project['description'] }}</p>
+            <div class="card-actions justify-end">
+              <a href="{{ url_for('admin.edit_project', id=project['id']) }}" class="btn btn-primary">
+                Edit
+              </a>
+              <form action="{{ url_for('admin.delete_project', id=project['id']) }}" method="post">
+                <button type="submit" class="btn btn-error">Delete</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No projects found.</p>
+  {% endif %}
+</div>
+
+<script>
+  setTimeout(() => {
+    const flash = document.getElementById("flash-messages");
+    if (flash) {
+      flash.remove();
+    }
+  }, 5000);
+</script>
+{% endblock content %}
